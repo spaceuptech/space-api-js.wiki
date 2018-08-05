@@ -255,7 +255,7 @@ import { API, cond, or, and } from 'space-api';
 const api = new API('my-project');
 const db = api.Mongo();
 
-const db.get('posts').where(and(cond('title', '==', 'Title1'))).all().then(res => {
+db.get('posts').where(and(cond('title', '==', 'Title1'))).all().then(res => {
   if (res.status === 200) {
     // res.data contains the documents returned by the database
     console.log('Response:', res.data);
@@ -406,7 +406,7 @@ import { API, cond, or, and } from 'space-api';
 const api = new API('my-project');
 const db = api.Mongo();
 
-const db.delete('posts').where(and(cond('title', '==', 'Title1'))).many().then(res => {
+db.delete('posts').where(and(cond('title', '==', 'Title1'))).many().then(res => {
   if (res.status === 200) {
     // The documents were deleted successfully
     return;
@@ -490,7 +490,7 @@ import { API, cond, or, and } from 'space-api';
 const api = new API('my-project');
 const db = api.Mongo();
 
-const db.update('posts').where(and(cond('title', '==', 'Title1'))).set({ title: 'Title2' }).all().then(res => {
+db.update('posts').where(and(cond('title', '==', 'Title1'))).set({ title: 'Title2' }).all().then(res => {
   if (res.status === 200) {
     // The documents were updated successfully
     return;
@@ -713,7 +713,7 @@ const api = new API('my-project');
 const db = api.Mongo();
 
 const doc = { author: 'John', title: 'Title1', _id: 1 };
-const db.insert('posts').one(doc).then(res => {
+db.insert('posts').one(doc).then(res => {
   if (res.status === 200) {
     // Document was inserted successfully
     return;
