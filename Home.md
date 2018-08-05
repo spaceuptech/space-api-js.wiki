@@ -98,11 +98,11 @@ Returns a SQL client instance
 The MongoDB Client Interface.
 
 **Kind**: global external  
-**See**: [https://github.com/spaceuptech/space-api-js/tree/master/lib/mongo](https://github.com/spaceuptech/space-api-js/tree/master/lib/mongo)  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/Mongo](https://github.com/spaceuptech/space-api-js/wiki/Mongo)  
 <a name="external_SQL"></a>
 
 ## SQL
 The SQL Client Interface.
 
 **Kind**: global external  
-**See**: [https://github.com/spaceuptech/space-api-js/tree/master/lib/sql](https://github.com/spaceuptech/space-api-js/tree/master/lib/sql)  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/SQL](https://github.com/spaceuptech/space-api-js/wiki/SQL)  
