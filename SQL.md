@@ -523,8 +523,8 @@ Class representing the SQL Insert Interface.
 
 * [Insert](#Insert)
     * [new Insert(appId, table, url, options, db)](#new_Insert_new)
-    * [.one(record)](#Insert+one)
-    * [.many(...records)](#Insert+many)
+    * [.one(record)](#Insert+one) ⇒ <code>Promise</code>
+    * [.many(...records)](#Insert+many) ⇒ <code>Promise</code>
 
 <a name="new_Insert_new"></a>
 
@@ -564,10 +564,11 @@ db.insert('posts').one(record).then(res => {
 ```
 <a name="Insert+one"></a>
 
-### insert.one(record)
+### insert.one(record) ⇒ <code>Promise</code>
 Makes the query to insert a single record.
 
 **Kind**: instance method of [<code>Insert</code>](#Insert)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -580,10 +581,11 @@ db.insert('posts').one(record).then(res => ...)
 ```
 <a name="Insert+many"></a>
 
-### insert.many(...records)
+### insert.many(...records) ⇒ <code>Promise</code>
 Makes the query to insert multiple records.
 
 **Kind**: instance method of [<code>Insert</code>](#Insert)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 
 | Param | Type | Description |
 | --- | --- | --- |
