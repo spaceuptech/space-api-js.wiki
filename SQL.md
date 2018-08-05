@@ -40,8 +40,8 @@ Class representing the SQL Client Interface.
     * [.insert(table)](#SQL+insert) ⇒ [<code>Insert</code>](#Insert)
     * [.update(table)](#SQL+update) ⇒ [<code>Update</code>](#Update)
     * [.delete(table)](#SQL+delete) ⇒ [<code>Delete</code>](#Delete)
-    * [.profile(id)](#SQL+profile) ⇒ <code>Promise.&lt;{user: User}&gt;</code>
-    * [.profiles()](#SQL+profiles) ⇒ <code>Promise.&lt;{users: Array.&lt;User&gt;}&gt;</code>
+    * [.profile(id)](#SQL+profile) ⇒ <code>Promise</code>
+    * [.profiles()](#SQL+profiles) ⇒ <code>Promise</code>
     * [.signIn(email, pass)](#SQL+signIn) ⇒ [<code>Promise.&lt;AuthResponse&gt;</code>](#AuthResponse)
     * [.signUp(email, name, pass, role)](#SQL+signUp) ⇒ [<code>Promise.&lt;AuthResponse&gt;</code>](#AuthResponse)
 
@@ -121,11 +121,11 @@ Returns a SQL Delete Object
 
 <a name="SQL+profile"></a>
 
-### sqL.profile(id) ⇒ <code>Promise.&lt;{user: User}&gt;</code>
+### sqL.profile(id) ⇒ <code>Promise</code>
 Fetches the user profile
 
 **Kind**: instance method of [<code>SQL</code>](#SQL)  
-**Returns**: <code>Promise.&lt;{user: User}&gt;</code> - Return a promise containing response from server  
+**Returns**: <code>Promise</code> - Return a promise containing response from server  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -146,11 +146,11 @@ db.profile(id).then(res => {
 ```
 <a name="SQL+profiles"></a>
 
-### sqL.profiles() ⇒ <code>Promise.&lt;{users: Array.&lt;User&gt;}&gt;</code>
+### sqL.profiles() ⇒ <code>Promise</code>
 Fetches all the user profiles
 
 **Kind**: instance method of [<code>SQL</code>](#SQL)  
-**Returns**: <code>Promise.&lt;{users: Array.&lt;User&gt;}&gt;</code> - Return a promise containing response from server  
+**Returns**: <code>Promise</code> - Return a promise containing response from server  
 **Example**  
 ```js
 db.profiles().then(res => {
@@ -238,8 +238,8 @@ Class representing the SQL Get Interface.
     * [.order(...array)](#Get+order)
     * [.offset(offset)](#Get+offset)
     * [.limit(num)](#Get+limit)
-    * [.one()](#Get+one)
-    * [.all()](#Get+all)
+    * [.one()](#Get+one) ⇒ <code>Promise</code>
+    * [.all()](#Get+all) ⇒ <code>Promise</code>
 
 <a name="new_Get_new"></a>
 
@@ -355,20 +355,22 @@ db.get('posts').limit(10).all().then(res => ...)
 ```
 <a name="Get+one"></a>
 
-### get.one()
+### get.one() ⇒ <code>Promise</code>
 Makes the query to return a single record as an object. If no record are returned, the status code is 400.
 
 **Kind**: instance method of [<code>Get</code>](#Get)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.get('posts').one().then(res => ...)
 ```
 <a name="Get+all"></a>
 
-### get.all()
+### get.all() ⇒ <code>Promise</code>
 Makes the query to return a multiple records as an array. It is possible for an empty array to be returned.
 
 **Kind**: instance method of [<code>Get</code>](#Get)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.get('posts').all().then(res => ...)
@@ -383,7 +385,7 @@ Class representing the SQL Delete Interface.
 * [Delete](#Delete)
     * [new Delete(appId, table, url, options, db)](#new_Delete_new)
     * [.where(...conditions)](#Delete+where)
-    * [.all()](#Delete+all)
+    * [.all()](#Delete+all) ⇒ <code>Promise</code>
 
 <a name="new_Delete_new"></a>
 
@@ -433,10 +435,11 @@ Prepares the find query
 
 <a name="Delete+all"></a>
 
-### delete.all()
+### delete.all() ⇒ <code>Promise</code>
 Makes the query to delete all the records which match.
 
 **Kind**: instance method of [<code>Delete</code>](#Delete)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.delete('posts').all().then(res => ...)
