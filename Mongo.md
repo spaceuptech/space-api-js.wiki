@@ -231,8 +231,8 @@ Class representing the MongoDB Get Interface.
     * [.sort(...array)](#Get+sort)
     * [.skip(num)](#Get+skip)
     * [.limit(num)](#Get+limit)
-    * [.one()](#Get+one)
-    * [.all()](#Get+all)
+    * [.one()](#Get+one) ⇒ <code>Promise</code>
+    * [.all()](#Get+all) ⇒ <code>Promise</code>
     * [.count()](#Get+count)
 
 <a name="new_Get_new"></a>
@@ -343,20 +343,22 @@ db.get('posts').limit(10).all().then(res => ...)
 ```
 <a name="Get+one"></a>
 
-### get.one()
+### get.one() ⇒ <code>Promise</code>
 Makes the query to return a single document as an object. If no documents are returned, the status code is 400.
 
 **Kind**: instance method of [<code>Get</code>](#Get)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.get('posts').one().then(res => ...)
 ```
 <a name="Get+all"></a>
 
-### get.all()
+### get.all() ⇒ <code>Promise</code>
 Makes the query to return a multiple documents as an array. It is possible for an empty array to be returned.
 
 **Kind**: instance method of [<code>Get</code>](#Get)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.get('posts').all().then(res => ...)
@@ -382,8 +384,8 @@ Class representing the MongoDB Delete Interface.
 * [Delete](#Delete)
     * [new Delete(appId, collection, url, options)](#new_Delete_new)
     * [.where(...conditions)](#Delete+where)
-    * [.one()](#Delete+one)
-    * [.many()](#Delete+many)
+    * [.one()](#Delete+one) ⇒ <code>Promise</code>
+    * [.many()](#Delete+many) ⇒ <code>Promise</code>
 
 <a name="new_Delete_new"></a>
 
@@ -427,20 +429,22 @@ Prepares the find query
 
 <a name="Delete+one"></a>
 
-### delete.one()
+### delete.one() ⇒ <code>Promise</code>
 Makes the query to delete a single document which matches first.
 
 **Kind**: instance method of [<code>Delete</code>](#Delete)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.delete('posts').one().then(res => ...)
 ```
 <a name="Delete+many"></a>
 
-### delete.many()
+### delete.many() ⇒ <code>Promise</code>
 Makes the query to delete all the documents which match.
 
 **Kind**: instance method of [<code>Delete</code>](#Delete)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 **Example**  
 ```js
 db.delete('posts').many().then(res => ...)
@@ -690,8 +694,8 @@ Class representing the MongoDB Insert Interface.
 
 * [Insert](#Insert)
     * [new Insert(appId, collection, url, options)](#new_Insert_new)
-    * [.one(doc)](#Insert+one)
-    * [.many(docs)](#Insert+many)
+    * [.one(doc)](#Insert+one) ⇒ <code>Promise</code>
+    * [.many(docs)](#Insert+many) ⇒ <code>Promise</code>
 
 <a name="new_Insert_new"></a>
 
@@ -725,10 +729,11 @@ db.insert('posts').one(doc).then(res => {
 ```
 <a name="Insert+one"></a>
 
-### insert.one(doc)
+### insert.one(doc) ⇒ <code>Promise</code>
 Makes the query to insert a single document.
 
 **Kind**: instance method of [<code>Insert</code>](#Insert)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -741,10 +746,11 @@ db.insert('posts').one(doc).then(res => ...)
 ```
 <a name="Insert+many"></a>
 
-### insert.many(docs)
+### insert.many(docs) ⇒ <code>Promise</code>
 Makes the query to insert multiple documents.
 
 **Kind**: instance method of [<code>Insert</code>](#Insert)  
+**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
 
 | Param | Type | Description |
 | --- | --- | --- |
