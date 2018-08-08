@@ -41,7 +41,7 @@ Class representing the MongoDB Client Interface.
     * [.update(collection)](#Mongo+update) ⇒ [<code>Update</code>](#Update)
     * [.delete(collection)](#Mongo+delete) ⇒ [<code>Delete</code>](#Delete)
     * [.profile(id)](#Mongo+profile) ⇒ <code>Promise</code>
-    * [.editProfile(id, email, pass)](#Mongo+editProfile) ⇒ <code>Promise</code>
+    * [.editProfile(id, email, name, pass)](#Mongo+editProfile) ⇒ <code>Promise</code>
     * [.profiles()](#Mongo+profiles) ⇒ <code>Promise</code>
     * [.signIn(email, pass)](#Mongo+signIn) ⇒ [<code>Promise.&lt;AuthResponse&gt;</code>](#AuthResponse)
     * [.signUp(email, name, pass, role)](#Mongo+signUp) ⇒ [<code>Promise.&lt;AuthResponse&gt;</code>](#AuthResponse)
@@ -140,7 +140,7 @@ db.profile(id).then(res => {
 ```
 <a name="Mongo+editProfile"></a>
 
-### mongo.editProfile(id, email, pass) ⇒ <code>Promise</code>
+### mongo.editProfile(id, email, name, pass) ⇒ <code>Promise</code>
 Updates the user profile
 
 **Kind**: instance method of [<code>Mongo</code>](#Mongo)  
@@ -150,11 +150,12 @@ Updates the user profile
 | --- | --- | --- |
 | id | <code>string</code> | The unique user id |
 | email | <code>string</code> | The new email id |
+| name | <code>string</code> | The new name |
 | pass | <code>string</code> | The new password |
 
 **Example**  
 ```js
-db.editProfile(id, email, pass).then(res => {
+db.editProfile(id, email, name, pass).then(res => {
   if (res.status === 200) {
     // User account has been updates successfully
     return;
