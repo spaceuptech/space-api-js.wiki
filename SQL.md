@@ -41,7 +41,7 @@ Class representing the SQL Client Interface.
     * [.update(table)](#SQL+update) ⇒ [<code>Update</code>](#Update)
     * [.delete(table)](#SQL+delete) ⇒ [<code>Delete</code>](#Delete)
     * [.profile(id)](#SQL+profile) ⇒ <code>Promise</code>
-    * [.editProfile(id, email, pass)](#SQL+editProfile) ⇒ <code>Promise</code>
+    * [.editProfile(id, email, name, pass)](#SQL+editProfile) ⇒ <code>Promise</code>
     * [.profiles()](#SQL+profiles) ⇒ <code>Promise</code>
     * [.signIn(email, pass)](#SQL+signIn) ⇒ [<code>Promise.&lt;AuthResponse&gt;</code>](#AuthResponse)
     * [.signUp(email, name, pass, role)](#SQL+signUp) ⇒ [<code>Promise.&lt;AuthResponse&gt;</code>](#AuthResponse)
@@ -147,7 +147,7 @@ db.profile(id).then(res => {
 ```
 <a name="SQL+editProfile"></a>
 
-### sqL.editProfile(id, email, pass) ⇒ <code>Promise</code>
+### sqL.editProfile(id, email, name, pass) ⇒ <code>Promise</code>
 Updates the user profile
 
 **Kind**: instance method of [<code>SQL</code>](#SQL)  
@@ -157,11 +157,12 @@ Updates the user profile
 | --- | --- | --- |
 | id | <code>string</code> | The unique user id |
 | email | <code>string</code> | The new email id |
+| name | <code>string</code> | The new name |
 | pass | <code>string</code> | The new password |
 
 **Example**  
 ```js
-db.editProfile(id, email, pass).then(res => {
+db.editProfile(id, email, name, pass).then(res => {
   if (res.status === 200) {
     // User account has been updates successfully
     return;
