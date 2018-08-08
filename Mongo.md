@@ -150,7 +150,7 @@ Updates the user profile
 | --- | --- | --- |
 | id | <code>string</code> | The unique user id |
 | email | <code>string</code> | The new email id |
-| pass | <code>string</code> | the new password |
+| pass | <code>string</code> | The new password |
 
 **Example**  
 ```js
