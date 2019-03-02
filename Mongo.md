@@ -16,9 +16,6 @@
 <dt><a href="#Delete">Delete</a></dt>
 <dd><p>Class representing the MongoDB Delete Interface.</p>
 </dd>
-<dt><a href="#Aggregate">Aggregate</a></dt>
-<dd><p>Class representing the MongoDB Delete Interface.</p>
-</dd>
 </dl>
 
 ## Typedefs
@@ -33,8 +30,8 @@
 ## External
 
 <dl>
-<dt><a href="#external_Monitor">Monitor</a></dt>
-<dd><p>The Monitor Interface.</p>
+<dt><a href="#external_LiveQuery">LiveQuery</a></dt>
+<dd><p>The LiveQuery Interface.</p>
 </dd>
 </dl>
 
@@ -52,7 +49,7 @@ Class representing the MongoDB Client Interface.
     * [.update(collection)](#Mongo+update) ⇒ [<code>Update</code>](#Update)
     * [.delete(collection)](#Mongo+delete) ⇒ [<code>Delete</code>](#Delete)
     * [.aggr(collection)](#Mongo+aggr) ⇒ [<code>Delete</code>](#Delete)
-    * [.monitor(collection)](#Mongo+monitor) ⇒ [<code>Monitor</code>](#external_Monitor)
+    * [.liveQuery(collection)](#Mongo+liveQuery) ⇒ [<code>LiveQuery</code>](#external_LiveQuery)
     * [.profile(id)](#Mongo+profile) ⇒ <code>Promise</code>
     * [.editProfile(id, email, name, pass)](#Mongo+editProfile) ⇒ <code>Promise</code>
     * [.profiles()](#Mongo+profiles) ⇒ <code>Promise</code>
@@ -137,37 +134,34 @@ Returns a MongoDb Aggregate Object
 
 | Param | Type | Description |
 | --- | --- | --- |
-| collection | <code>string</code> | The collection to delete documents in. |
+| collection | <code>string</code> | The collection to aggregate documents in. |
 
-<a name="Mongo+monitor"></a>
+<a name="Mongo+liveQuery"></a>
 
-### mongo.monitor(collection) ⇒ [<code>Monitor</code>](#external_Monitor)
-Returns a Monitor Object
+### mongo.liveQuery(collection) ⇒ [<code>LiveQuery</code>](#external_LiveQuery)
+Returns a LiveQuery Object
 
 **Kind**: instance method of [<code>Mongo</code>](#Mongo)  
-**Returns**: [<code>Monitor</code>](#external_Monitor) - Monitor Object  
+**Returns**: [<code>LiveQuery</code>](#external_LiveQuery) - LiveQuery Object  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| collection | <code>string</code> | The collection to monitor. |
+| collection | <code>string</code> | The collection to query documents. |
 
 **Example**  
 ```js
-const onSnapshot  = (snapshot, type, docs) => {
-  if (type === 'monitor') {
-     console.log('Monitored successfully ', snapshot)
-     return
-   }
+const onSnapshot = (snapshot, type, docs) => {
    console.log(type, snapshot, docs)
- }
+}
 
- const onError = (err) => {
-   console.log('Monitor error', err)
- }
+const onError = (err) => {
+  console.log('Operation failed:', err)
+}
 
- let unsubscribe = db.monitor('posts').where().subscribe(onSnapshot, onError) 
+let unsubscribe = db.liveQuery('posts').where({}).subscribe(onSnapshot, onError) 
 
- unsubscribe()
+// Unsubscribe to clean up
+unsubscribe()
 ```
 <a name="Mongo+profile"></a>
 
@@ -857,87 +851,6 @@ Makes the query to delete all the documents which match.
 ```js
 db.delete('posts').all().then(res => ...)
 ```
-<a name="Aggregate"></a>
-
-## Aggregate
-Class representing the MongoDB Delete Interface.
-
-**Kind**: global class  
-
-* [Aggregate](#Aggregate)
-    * [new Aggregate(appId, collection, url, options)](#new_Aggregate_new)
-    * [.pipe(pipeObj)](#Aggregate+pipe)
-    * [.one()](#Aggregate+one) ⇒ <code>Promise</code>
-    * [.all()](#Aggregate+all) ⇒ <code>Promise</code>
-
-<a name="new_Aggregate_new"></a>
-
-### new Aggregate(appId, collection, url, options)
-Create an instance of the MongoDB Delete Interface.
-
-
-| Param | Type |
-| --- | --- |
-| appId | <code>string</code> | 
-| collection | <code>string</code> | 
-| url | <code>string</code> | 
-| options | <code>Object</code> | 
-
-**Example**  
-```js
-import { API, cond, or, and } from 'space-api';
-
-const api = new API('my-project', 'http://localhost:8080');
-const db = api.Mongo();
-
-const pipe = [
-  { $match: { status: 'A' } },
-  { $group: { _id: '$cust_id', total: { $sum: '$amount' } } }
-]
-
-db.aggr('posts').pipe(pipe).many().then(res => {
-  if (res.status === 200) {
-    // res.data contains the documents returned by the database
-    console.log('Response:', res.data);
-    return
-  }
-}).catch(ex => {
-  // Exception occured while processing request
-});
-```
-<a name="Aggregate+pipe"></a>
-
-### aggregate.pipe(pipeObj)
-Prepares the Pipe query
-
-**Kind**: instance method of [<code>Aggregate</code>](#Aggregate)  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| pipeObj | <code>Array.&lt;Object&gt;</code> | The pipeline object. |
-
-<a name="Aggregate+one"></a>
-
-### aggregate.one() ⇒ <code>Promise</code>
-Makes the query to return single object.
-
-**Kind**: instance method of [<code>Aggregate</code>](#Aggregate)  
-**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
-**Example**  
-```js
-db.aggr('posts').pipe([...]).one().then(res => ...)
-```
-<a name="Aggregate+all"></a>
-
-### aggregate.all() ⇒ <code>Promise</code>
-Makes the query to return all objects.
-
-**Kind**: instance method of [<code>Aggregate</code>](#Aggregate)  
-**Returns**: <code>Promise</code> - Returns a promise containing response from server.  
-**Example**  
-```js
-db.aggr('posts').pipe([...]).all().then(res => ...)
-```
 <a name="User"></a>
 
 ## User
@@ -964,10 +877,10 @@ db.aggr('posts').pipe([...]).all().then(res => ...)
 | data.token | <code>string</code> | The signed token generated for the user. |
 | data.user | [<code>User</code>](#User) | Information of the user. |
 
-<a name="external_Monitor"></a>
+<a name="external_LiveQuery"></a>
 
-## Monitor
-The Monitor Interface.
+## LiveQuery
+The LiveQuery Interface.
 
 **Kind**: global external  
 **See**: [https://github.com/spaceuptech/space-api-js/wiki/Realtime](https://github.com/spaceuptech/space-api-js/wiki/Realtime)  
