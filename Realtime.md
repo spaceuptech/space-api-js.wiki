@@ -35,7 +35,7 @@ Class representing the LiveQuery Interface.
 <a name="new_LiveQuery_new"></a>
 
 ### new LiveQuery(appId, db, collection, client, store)
-Create an instance of the Monitor Interface.
+Create an instance of the LiveQuery Interface.
 
 
 | Param | Type |
@@ -59,7 +59,7 @@ const onSnapshot  = (snapshot, type, docs) => {
  }
 
  const onError = (err) => {
-   console.log('Monitor error', err)
+   console.log('Live query error', err)
  }
 
  let unsubscribe = db.liveQuery('posts').where({}).subscribe(onSnapshot, onError) 
