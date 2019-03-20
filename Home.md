@@ -1,157 +1,155 @@
-# Client API for Space Cloud
+## Classes
 
-## Installation
-Install via. npm
-```bash
-$ npm install space-api --save
-```
-or import as a stand alone library
-```html
-<script src="https://spaceuptech.com/downloads/libraries/space-api.js"></script>
-```
+<dl>
+<dt><a href="#Api">Api</a></dt>
+<dd><p>Class representing the client api.</p>
+</dd>
+</dl>
 
-## Documentation
-The complete documentation can be found [here](https://github.com/spaceuptech/space-api-js/wiki).
+## External
 
-Documentation for specific databases is given below:
-- [MongoDB](https://github.com/spaceuptech/space-api-js/wiki/Mongo)
-- [SQL Databases](https://github.com/spaceuptech/space-api-js/wiki/SQL)
+<dl>
+<dt><a href="#external_Mongo">Mongo</a></dt>
+<dd><p>The MongoDB Client Interface.</p>
+</dd>
+<dt><a href="#external_SQL">SQL</a></dt>
+<dd><p>The SQL Client Interface.</p>
+</dd>
+<dt><a href="#external_FileStore">FileStore</a></dt>
+<dd><p>The FileStore Client Interface.</p>
+</dd>
+</dl>
 
-Documentation for real time feature is given below:
-- [Realtime Feature](https://github.com/spaceuptech/space-api-js/wiki/Realtime)
+<a name="Api"></a>
 
-## Quick Start
+## Api
+Class representing the client api.
 
-### Create Client Instance
+**Kind**: global class  
 
+* [Api](#Api)
+    * [new Api(projectId, url)](#new_Api_new)
+    * [.setToken(token)](#Api+setToken)
+    * [.setProjectId(projectId)](#Api+setProjectId)
+    * [.Mongo()](#Api+Mongo) ⇒ [<code>Mongo</code>](#external_Mongo)
+    * [.Postgres()](#Api+Postgres) ⇒ [<code>SQL</code>](#external_SQL)
+    * [.MySQL()](#Api+MySQL) ⇒ [<code>SQL</code>](#external_SQL)
+    * [.call(engineName, funcName, params, [timeout])](#Api+call) ⇒ <code>Promise</code>
+    * [.FileStore()](#Api+FileStore) ⇒ [<code>FileStore</code>](#external_FileStore)
+
+<a name="new_Api_new"></a>
+
+### new Api(projectId, url)
+Create an instance of the Client API.
+
+
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| projectId | <code>string</code> |  | The Project Id. |
+| url | <code>string</code> | <code>&quot;/&quot;</code> | Base url of space-cloud server. |
+
+**Example**  
 ```js
-import { API, and, or, cond } from 'space-api';
+import { API } from 'space-api';
 
-const api = new API('demo-project', 'http://localhost:8080');
-
-// For MongoDB
-const db = api.Mongo();
-
-// For PostgresQL
-const db = api.Postgres();
-
-// For MySQL
-const db = api.MySQL();
+const api = new API('my-project', 'http://localhost:8080');
 ```
-**Note: Multiple databases may be used simultaneously.**
+<a name="Api+setToken"></a>
 
-### Insert a document into the database
+### api.setToken(token)
+Initialse the Client Api with the JWT token
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| token | <code>string</code> | The signed JWT token received from the server on successful authentication. |
+
+<a name="Api+setProjectId"></a>
+
+### api.setProjectId(projectId)
+Set the new Project Id
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| projectId | <code>string</code> | The Project Id. |
+
+<a name="Api+Mongo"></a>
+
+### api.Mongo() ⇒ [<code>Mongo</code>](#external_Mongo)
+Returns a MongoDB client instance
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+**Returns**: [<code>Mongo</code>](#external_Mongo) - MongoDB client instance  
+<a name="Api+Postgres"></a>
+
+### api.Postgres() ⇒ [<code>SQL</code>](#external_SQL)
+Returns a SQL client instance
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+**Returns**: [<code>SQL</code>](#external_SQL) - SQL client instance  
+<a name="Api+MySQL"></a>
+
+### api.MySQL() ⇒ [<code>SQL</code>](#external_SQL)
+Returns a SQL client instance
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+**Returns**: [<code>SQL</code>](#external_SQL) - SQL client instance  
+<a name="Api+call"></a>
+
+### api.call(engineName, funcName, params, [timeout]) ⇒ <code>Promise</code>
+Calls a function from Function as a Service Engine
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+**Returns**: <code>Promise</code> - Returns a promise  
+
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| engineName | <code>string</code> |  | The name of engine with which the function is registered |
+| funcName | <code>string</code> |  | The name of function to be called |
+| params | <code>Object</code> |  | The params for the function |
+| [timeout] | <code>string</code> | <code>5000</code> | Timeout in milliseconds |
+
+**Example**  
 ```js
-const doc = {_id: 1, title: "Title 1", content: "My first record"};
-db.insert('COLLECTION_NAME').one(doc).then(res => {
+api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
+.then(res => {
   if (res.status === 200) {
-    // Document inserted successfully
+    // res.data contains the response given by the function
+    console.log('Response:', res.data);
     return;
   }
 }).catch(ex => {
   // Exception occured while processing request
 });
 ```
-**Note: Always insert documents with a id in order to use the realtime feature.**
+<a name="Api+FileStore"></a>
 
-### Query documents in database
-```js
-const find = and(cond('title', '==', 'Title1'), cond('author', '==', 'Jon'));
-db.get('COLLECTION_NAME').where(find)
-  .skip(10).limit(10)
-  .all()
-  .then(res => {
-    if (res.status === 200) {
-      // res.data contains the documents returned by the database
-      console.log('Response:', res.data);
-      return;
-    }
-  }).catch(ex => {
-    // Exception occured while processing request
-  });
-```
+### api.FileStore() ⇒ [<code>FileStore</code>](#external_FileStore)
+Returns a FileStore client instance
 
-### Update documents in database
-```js
-const find = and(cond('author', '==', 'Jon'));
-db.update('COLLECTION_NAME').where(find)
-  .set({ author: 'John' })
-  .all()
-  .then(res => {
-    if (res.status === 200) {
-      // Document updated successfully
-      return;
-    }
-  }).catch(ex => {
-    // Exception occured while processing request
-  });
-```
+**Kind**: instance method of [<code>Api</code>](#Api)  
+**Returns**: [<code>FileStore</code>](#external_FileStore) - SQL client instance  
+<a name="external_Mongo"></a>
 
-### Delete documents in database
-```js
-const find = and(cond('author', '==', 'John'));
-db.delete('COLLECTION_NAME').where(find)
-  .many()
-  .then(res => {
-    if (res.status === 200) {
-      // Document deleted successfully
-      return;
-    }
-  }).catch(ex => {
-    // Exception occured while processing request
-  });
-```
+## Mongo
+The MongoDB Client Interface.
 
-### Get real time updates
-```js
-const onSnapshot  = (docs, type) => {
-  if (type === 'initial') {
-    console.log('Initial docs ', docs)
-      return
-    }
-    console.log(docs, type)
-   }
- 
-const onError = (err) => {
-  console.log('Monitor error', err)
-}
- 
-let unsubscribe = db.liveQuery('posts').where().subscribe(onSnapshot, onError) 
- 
-unsubscribe()
-```
+**Kind**: global external  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/Mongo](https://github.com/spaceuptech/space-api-js/wiki/Mongo)  
+<a name="external_SQL"></a>
 
-### Upload file
-```js
-const fileInput = document.querySelector('#your-file-input');
-api.FileStore().uploadFile("/some-path", fileInput.files[0])
-  .then(res => {
-    if (res.status === 200) {
-        console.log("File uploaded successfully");
-    }
-  }).catch(ex => {
-    // Exception occured while uploading file
-  })
-```
+## SQL
+The SQL Client Interface.
 
-### Call functions directly (Function as a Service) 
-```js
-api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
-  .then(res => {
-    if (res.status === 200) {
-      console.log('Response: ', res.data)
-    }
-  }).catch(ex => {
-    // Exception occured while processing request
-  })
-```
+**Kind**: global external  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/SQL](https://github.com/spaceuptech/space-api-js/wiki/SQL)  
+<a name="external_FileStore"></a>
 
-## License
+## FileStore
+The FileStore Client Interface.
 
-Copyright 2018 Noorain Panjwani
-
-Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+**Kind**: global external  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/FileStore](https://github.com/spaceuptech/space-api-js/wiki/FileStore)  
