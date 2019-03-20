@@ -1,138 +1,157 @@
-const Mongo = require("./mongo/mongo").Mongo;
-const SQL = require("./sql/sql").SQL;
-const Client = require("./websocket/websocket-client");
-const Realtime = require("./realtime/realtime");
-const FileStore = require("./filestore/filestore");
-const fetchAsync = require("./utils").fetchAsync;
+# Client API for Space Cloud
 
-/**
- * The MongoDB Client Interface.
- * @external Mongo
- * @see {@link https://github.com/spaceuptech/space-api-js/wiki/Mongo}
- */
+## Installation
+Install via. npm
+```bash
+$ npm install space-api --save
+```
+or import as a stand alone library
+```html
+<script src="https://spaceuptech.com/downloads/libraries/space-api.js"></script>
+```
 
-/**
- * The SQL Client Interface.
- * @external SQL
- * @see {@link https://github.com/spaceuptech/space-api-js/wiki/SQL}
- */
+## Documentation
+The complete documentation can be found [here](https://github.com/spaceuptech/space-api-js/wiki).
 
- /**
- * The FileStore Client Interface.
- * @external FileStore
- * @see {@link https://github.com/spaceuptech/space-api-js/wiki/FileStore}
- */
+Documentation for specific databases is given below:
+- [MongoDB](https://github.com/spaceuptech/space-api-js/wiki/Mongo)
+- [SQL Databases](https://github.com/spaceuptech/space-api-js/wiki/SQL)
 
-/**
- * Class representing the client api.
- * @example
- * import { API } from 'space-api';
- *
- * const api = new API('my-project', 'http://localhost:8080');
- */
-class Api {
-  /**
-   * Create an instance of the Client API.
-   * @param {string} projectId - The Project Id.
-   * @param {string} url - Base url of space-cloud server.
-   */
-  constructor(projectId, url = "/") {
-    if (!url.endsWith("/")) {
-      url = url + "/";
+Documentation for real time feature is given below:
+- [Realtime Feature](https://github.com/spaceuptech/space-api-js/wiki/Realtime)
+
+## Quick Start
+
+### Create Client Instance
+
+```js
+import { API, and, or, cond } from 'space-api';
+
+const api = new API('demo-project', 'http://localhost:8080');
+
+// For MongoDB
+const db = api.Mongo();
+
+// For PostgresQL
+const db = api.Postgres();
+
+// For MySQL
+const db = api.MySQL();
+```
+**Note: Multiple databases may be used simultaneously.**
+
+### Insert a document into the database
+```js
+const doc = {_id: 1, title: "Title 1", content: "My first record"};
+db.insert('COLLECTION_NAME').one(doc).then(res => {
+  if (res.status === 200) {
+    // Document inserted successfully
+    return;
+  }
+}).catch(ex => {
+  // Exception occured while processing request
+});
+```
+**Note: Always insert documents with a id in order to use the realtime feature.**
+
+### Query documents in database
+```js
+const find = and(cond('title', '==', 'Title1'), cond('author', '==', 'Jon'));
+db.get('COLLECTION_NAME').where(find)
+  .skip(10).limit(10)
+  .all()
+  .then(res => {
+    if (res.status === 200) {
+      // res.data contains the documents returned by the database
+      console.log('Response:', res.data);
+      return;
     }
-    this.appId = projectId;
-    this.url = url;
-    this.options = {
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json"
-      }
-    };
-    this.webSocketOptions = {};
-    let client = new Client(url, this.webSocketOptions);
-    this.client = client;
-    this.realTime = new Realtime(projectId, client);
-    this.fileStore = new FileStore(projectId, url, this.options);
-  }
+  }).catch(ex => {
+    // Exception occured while processing request
+  });
+```
 
-  /**
-   * Initialse the Client Api with the JWT token
-   * @param {string} token - The signed JWT token received from the server on successful authentication.
-   */
-  setToken(token) {
-    this.webSocketOptions.token = token;
-    this.options.headers.Authorization = "Bearer " + token;
-  }
+### Update documents in database
+```js
+const find = and(cond('author', '==', 'Jon'));
+db.update('COLLECTION_NAME').where(find)
+  .set({ author: 'John' })
+  .all()
+  .then(res => {
+    if (res.status === 200) {
+      // Document updated successfully
+      return;
+    }
+  }).catch(ex => {
+    // Exception occured while processing request
+  });
+```
 
-  /**
-   * Set the new Project Id
-   * @param {string} projectId - The Project Id.
-   */
-  setProjectId(projectId) {
-    this.appId = projectId;
-  }
+### Delete documents in database
+```js
+const find = and(cond('author', '==', 'John'));
+db.delete('COLLECTION_NAME').where(find)
+  .many()
+  .then(res => {
+    if (res.status === 200) {
+      // Document deleted successfully
+      return;
+    }
+  }).catch(ex => {
+    // Exception occured while processing request
+  });
+```
 
-  /**
-   * Returns a MongoDB client instance
-   * @returns {external:Mongo} MongoDB client instance
-   */
-  Mongo() {
-    return new Mongo(this.appId, this.url, this.options, this.realTime);
-  }
-
-  /**
-   * Returns a SQL client instance
-   * @returns {external:SQL} SQL client instance
-   */
-  Postgres() {
-    return new SQL(this.appId, this.url, this.options, "postgres", this.realTime);
-  }
-
-  /**
-   * Returns a SQL client instance
-   * @returns {external:SQL} SQL client instance
-   */
-  MySQL() {
-    return new SQL(this.appId, this.url, this.options, "mysql", this.realTime);
-  }
-
-  /**
-   * Calls a function from Function as a Service Engine
-   * @param {string} engineName - The name of engine with which the function is registered
-   * @param {string} funcName - The name of function to be called
-   * @param {Object} params - The params for the function
-   * @param {string} [timeout = 5000] - Timeout in milliseconds
-   * @returns {Promise} Returns a promise
-   * @example
-   * api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
-   * .then(res => {
-   *   if (res.status === 200) {
-   *     // res.data contains the response given by the function
-   *     console.log('Response:', res.data);
-   *     return;
-   *   }
-   * }).catch(ex => {
-   *   // Exception occured while processing request
-   * });
-   */
-
-  call(engineName, funcName, params, timeout) {
-    if (timeout === undefined) timeout = 5000;
-    const url = `${this.url}v1/api/faas/${engineName}/${funcName}`;
-    const options = Object.assign({}, this.options, {
-      method: "POST",
-      body: JSON.stringify({ timeout: timeout, params: params })
-    });
-    return fetchAsync(url, options);
-  }
-
-  /**
-   * Returns a FileStore client instance
-   * @returns {external:FileStore} SQL client instance
-   */
-  FileStore() {
-    return this.fileStore;
-  }
+### Get real time updates
+```js
+const onSnapshot  = (docs, type) => {
+  if (type === 'initial') {
+    console.log('Initial docs ', docs)
+      return
+    }
+    console.log(docs, type)
+   }
+ 
+const onError = (err) => {
+  console.log('Monitor error', err)
 }
+ 
+let unsubscribe = db.liveQuery('posts').where().subscribe(onSnapshot, onError) 
+ 
+unsubscribe()
+```
 
-module.exports = Api;
+### Upload file
+```js
+const fileInput = document.querySelector('#your-file-input');
+api.FileStore().uploadFile("/some-path", fileInput.files[0])
+  .then(res => {
+    if (res.status === 200) {
+        console.log("File uploaded successfully");
+    }
+  }).catch(ex => {
+    // Exception occured while uploading file
+  })
+```
+
+### Call functions directly (Function as a Service) 
+```js
+api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
+  .then(res => {
+    if (res.status === 200) {
+      console.log('Response: ', res.data)
+    }
+  }).catch(ex => {
+    // Exception occured while processing request
+  })
+```
+
+## License
+
+Copyright 2018 Noorain Panjwani
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
