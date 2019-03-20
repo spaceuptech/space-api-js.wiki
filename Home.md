@@ -1,145 +1,138 @@
-## Classes
+const Mongo = require("./mongo/mongo").Mongo;
+const SQL = require("./sql/sql").SQL;
+const Client = require("./websocket/websocket-client");
+const Realtime = require("./realtime/realtime");
+const FileStore = require("./filestore/filestore");
+const fetchAsync = require("./utils").fetchAsync;
 
-<dl>
-<dt><a href="#Api">Api</a></dt>
-<dd><p>Class representing the client api.</p>
-</dd>
-</dl>
+/**
+ * The MongoDB Client Interface.
+ * @external Mongo
+ * @see {@link https://github.com/spaceuptech/space-api-js/wiki/Mongo}
+ */
 
-## External
+/**
+ * The SQL Client Interface.
+ * @external SQL
+ * @see {@link https://github.com/spaceuptech/space-api-js/wiki/SQL}
+ */
 
-<dl>
-<dt><a href="#external_Mongo">Mongo</a></dt>
-<dd><p>The MongoDB Client Interface.</p>
-</dd>
-<dt><a href="#external_SQL">SQL</a></dt>
-<dd><p>The SQL Client Interface.</p>
-</dd>
-</dl>
+ /**
+ * The FileStore Client Interface.
+ * @external FileStore
+ * @see {@link https://github.com/spaceuptech/space-api-js/wiki/FileStore}
+ */
 
-<a name="Api"></a>
-
-## Api
-Class representing the client api.
-
-**Kind**: global class  
-
-* [Api](#Api)
-    * [new Api(projectId, url)](#new_Api_new)
-    * [.setToken(token)](#Api+setToken)
-    * [.setProjectId(projectId)](#Api+setProjectId)
-    * [.Mongo()](#Api+Mongo) ⇒ [<code>Mongo</code>](#external_Mongo)
-    * [.Postgres()](#Api+Postgres) ⇒ [<code>SQL</code>](#external_SQL)
-    * [.MySQL()](#Api+MySQL) ⇒ [<code>SQL</code>](#external_SQL)
-    * [.call(engineName, funcName, params, [timeout])](#Api+call) ⇒ <code>Promise</code>
-    * [.FileStore()](#Api+FileStore) ⇒ <code>external:FileStore</code>
-
-<a name="new_Api_new"></a>
-
-### new Api(projectId, url)
-Create an instance of the Client API.
-
-
-| Param | Type | Default | Description |
-| --- | --- | --- | --- |
-| projectId | <code>string</code> |  | The Project Id. |
-| url | <code>string</code> | <code>&quot;/&quot;</code> | Base url of space-cloud server. |
-
-**Example**  
-```js
-import { API } from 'space-api';
-
-const api = new API('my-project', 'http://localhost:8080');
-```
-<a name="Api+setToken"></a>
-
-### api.setToken(token)
-Initialse the Client Api with the JWT token
-
-**Kind**: instance method of [<code>Api</code>](#Api)  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| token | <code>string</code> | The signed JWT token received from the server on successful authentication. |
-
-<a name="Api+setProjectId"></a>
-
-### api.setProjectId(projectId)
-Set the new Project Id
-
-**Kind**: instance method of [<code>Api</code>](#Api)  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| projectId | <code>string</code> | The Project Id. |
-
-<a name="Api+Mongo"></a>
-
-### api.Mongo() ⇒ [<code>Mongo</code>](#external_Mongo)
-Returns a MongoDB client instance
-
-**Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>Mongo</code>](#external_Mongo) - MongoDB client instance  
-<a name="Api+Postgres"></a>
-
-### api.Postgres() ⇒ [<code>SQL</code>](#external_SQL)
-Returns a SQL client instance
-
-**Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>SQL</code>](#external_SQL) - SQL client instance  
-<a name="Api+MySQL"></a>
-
-### api.MySQL() ⇒ [<code>SQL</code>](#external_SQL)
-Returns a SQL client instance
-
-**Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>SQL</code>](#external_SQL) - SQL client instance  
-<a name="Api+call"></a>
-
-### api.call(engineName, funcName, params, [timeout]) ⇒ <code>Promise</code>
-Calls a function from Function as a Service Engine
-
-**Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: <code>Promise</code> - Returns a promise  
-
-| Param | Type | Default | Description |
-| --- | --- | --- | --- |
-| engineName | <code>string</code> |  | The name of engine with which the function is registered |
-| funcName | <code>string</code> |  | The name of function to be called |
-| params | <code>Object</code> |  | The params for the function |
-| [timeout] | <code>string</code> | <code>5000</code> | Timeout in milliseconds |
-
-**Example**  
-```js
-api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
-.then(res => {
-  if (res.status === 200) {
-    // res.data contains the response given by the function
-    console.log('Response:', res.data);
-    return;
+/**
+ * Class representing the client api.
+ * @example
+ * import { API } from 'space-api';
+ *
+ * const api = new API('my-project', 'http://localhost:8080');
+ */
+class Api {
+  /**
+   * Create an instance of the Client API.
+   * @param {string} projectId - The Project Id.
+   * @param {string} url - Base url of space-cloud server.
+   */
+  constructor(projectId, url = "/") {
+    if (!url.endsWith("/")) {
+      url = url + "/";
+    }
+    this.appId = projectId;
+    this.url = url;
+    this.options = {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      }
+    };
+    this.webSocketOptions = {};
+    let client = new Client(url, this.webSocketOptions);
+    this.client = client;
+    this.realTime = new Realtime(projectId, client);
+    this.fileStore = new FileStore(projectId, url, this.options);
   }
-}).catch(ex => {
-  // Exception occured while processing request
-});
-```
-<a name="Api+FileStore"></a>
 
-### api.FileStore() ⇒ <code>external:FileStore</code>
-Returns a FileStore client instance
+  /**
+   * Initialse the Client Api with the JWT token
+   * @param {string} token - The signed JWT token received from the server on successful authentication.
+   */
+  setToken(token) {
+    this.webSocketOptions.token = token;
+    this.options.headers.Authorization = "Bearer " + token;
+  }
 
-**Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: <code>external:FileStore</code> - SQL client instance  
-<a name="external_Mongo"></a>
+  /**
+   * Set the new Project Id
+   * @param {string} projectId - The Project Id.
+   */
+  setProjectId(projectId) {
+    this.appId = projectId;
+  }
 
-## Mongo
-The MongoDB Client Interface.
+  /**
+   * Returns a MongoDB client instance
+   * @returns {external:Mongo} MongoDB client instance
+   */
+  Mongo() {
+    return new Mongo(this.appId, this.url, this.options, this.realTime);
+  }
 
-**Kind**: global external  
-**See**: [https://github.com/spaceuptech/space-api-js/wiki/Mongo](https://github.com/spaceuptech/space-api-js/wiki/Mongo)  
-<a name="external_SQL"></a>
+  /**
+   * Returns a SQL client instance
+   * @returns {external:SQL} SQL client instance
+   */
+  Postgres() {
+    return new SQL(this.appId, this.url, this.options, "postgres", this.realTime);
+  }
 
-## SQL
-The SQL Client Interface.
+  /**
+   * Returns a SQL client instance
+   * @returns {external:SQL} SQL client instance
+   */
+  MySQL() {
+    return new SQL(this.appId, this.url, this.options, "mysql", this.realTime);
+  }
 
-**Kind**: global external  
-**See**: [https://github.com/spaceuptech/space-api-js/wiki/SQL](https://github.com/spaceuptech/space-api-js/wiki/SQL)  
+  /**
+   * Calls a function from Function as a Service Engine
+   * @param {string} engineName - The name of engine with which the function is registered
+   * @param {string} funcName - The name of function to be called
+   * @param {Object} params - The params for the function
+   * @param {string} [timeout = 5000] - Timeout in milliseconds
+   * @returns {Promise} Returns a promise
+   * @example
+   * api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
+   * .then(res => {
+   *   if (res.status === 200) {
+   *     // res.data contains the response given by the function
+   *     console.log('Response:', res.data);
+   *     return;
+   *   }
+   * }).catch(ex => {
+   *   // Exception occured while processing request
+   * });
+   */
+
+  call(engineName, funcName, params, timeout) {
+    if (timeout === undefined) timeout = 5000;
+    const url = `${this.url}v1/api/faas/${engineName}/${funcName}`;
+    const options = Object.assign({}, this.options, {
+      method: "POST",
+      body: JSON.stringify({ timeout: timeout, params: params })
+    });
+    return fetchAsync(url, options);
+  }
+
+  /**
+   * Returns a FileStore client instance
+   * @returns {external:FileStore} SQL client instance
+   */
+  FileStore() {
+    return this.fileStore;
+  }
+}
+
+module.exports = Api;
