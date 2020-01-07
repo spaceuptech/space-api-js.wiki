@@ -9,11 +9,8 @@
 ## External
 
 <dl>
-<dt><a href="#external_Mongo">Mongo</a></dt>
-<dd><p>The MongoDB Client Interface.</p>
-</dd>
-<dt><a href="#external_SQL">SQL</a></dt>
-<dd><p>The SQL Client Interface.</p>
+<dt><a href="#external_DB">DB</a></dt>
+<dd><p>The DB Client Interface.</p>
 </dd>
 <dt><a href="#external_FileStore">FileStore</a></dt>
 <dd><p>The FileStore Client Interface.</p>
@@ -31,10 +28,11 @@ Class representing the client api.
     * [new Api(projectId, url)](#new_Api_new)
     * [.setToken(token)](#Api+setToken)
     * [.setProjectId(projectId)](#Api+setProjectId)
-    * [.Mongo()](#Api+Mongo) ⇒ [<code>Mongo</code>](#external_Mongo)
-    * [.Postgres()](#Api+Postgres) ⇒ [<code>SQL</code>](#external_SQL)
-    * [.MySQL()](#Api+MySQL) ⇒ [<code>SQL</code>](#external_SQL)
-    * [.call(engineName, funcName, params, [timeout])](#Api+call) ⇒ <code>Promise</code>
+    * ~~[.Mongo()](#Api+Mongo) ⇒ [<code>DB</code>](#external_DB)~~
+    * ~~[.Postgres()](#Api+Postgres) ⇒ [<code>DB</code>](#external_DB)~~
+    * ~~[.MySQL()](#Api+MySQL) ⇒ <code>external:Db</code>~~
+    * [.DB(db)](#Api+DB) ⇒ [<code>DB</code>](#external_DB)
+    * [.call(service, endpoint, params, [timeout])](#Api+call) ⇒ <code>Promise</code>
     * [.FileStore()](#Api+FileStore) ⇒ [<code>FileStore</code>](#external_FileStore)
 
 <a name="new_Api_new"></a>
@@ -52,7 +50,7 @@ Create an instance of the Client API.
 ```js
 import { API } from 'space-api';
 
-const api = new API('my-project', 'http://localhost:8080');
+const api = new API('my-project', 'http://localhost:4122');
 ```
 <a name="Api+setToken"></a>
 
@@ -78,43 +76,61 @@ Set the new Project Id
 
 <a name="Api+Mongo"></a>
 
-### api.Mongo() ⇒ [<code>Mongo</code>](#external_Mongo)
-Returns a MongoDB client instance
+### ~~api.Mongo() ⇒ [<code>DB</code>](#external_DB)~~
+***Deprecated***
+
+Returns a Mongo DB client instance
 
 **Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>Mongo</code>](#external_Mongo) - MongoDB client instance  
+**Returns**: [<code>DB</code>](#external_DB) - DB client instance  
 <a name="Api+Postgres"></a>
 
-### api.Postgres() ⇒ [<code>SQL</code>](#external_SQL)
-Returns a SQL client instance
+### ~~api.Postgres() ⇒ [<code>DB</code>](#external_DB)~~
+***Deprecated***
+
+Returns a Postgres DB client instance
 
 **Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>SQL</code>](#external_SQL) - SQL client instance  
+**Returns**: [<code>DB</code>](#external_DB) - DB client instance  
 <a name="Api+MySQL"></a>
 
-### api.MySQL() ⇒ [<code>SQL</code>](#external_SQL)
-Returns a SQL client instance
+### ~~api.MySQL() ⇒ <code>external:Db</code>~~
+***Deprecated***
+
+Returns a MySQL Db client instance
 
 **Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>SQL</code>](#external_SQL) - SQL client instance  
+**Returns**: <code>external:Db</code> - Db client instance  
+<a name="Api+DB"></a>
+
+### api.DB(db) ⇒ [<code>DB</code>](#external_DB)
+Returns a DB client instance
+
+**Kind**: instance method of [<code>Api</code>](#Api)  
+**Returns**: [<code>DB</code>](#external_DB) - DB client instance  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| db | <code>string</code> | The alias name of the database |
+
 <a name="Api+call"></a>
 
-### api.call(engineName, funcName, params, [timeout]) ⇒ <code>Promise</code>
-Calls a function from Function as a Service Engine
+### api.call(service, endpoint, params, [timeout]) ⇒ <code>Promise</code>
+Calls an endpoint from the remote service
 
 **Kind**: instance method of [<code>Api</code>](#Api)  
 **Returns**: <code>Promise</code> - Returns a promise  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
-| engineName | <code>string</code> |  | The name of engine with which the function is registered |
-| funcName | <code>string</code> |  | The name of function to be called |
-| params | <code>Object</code> |  | The params for the function |
+| service | <code>string</code> |  | The name of service |
+| endpoint | <code>string</code> |  | The name of endpoint to be called |
+| params | <code>Object</code> |  | The params to be sent to the remote service |
 | [timeout] | <code>string</code> | <code>5000</code> | Timeout in milliseconds |
 
 **Example**  
 ```js
-api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1000)
+api.call('my_service', 'my_endpoint', { msg: 'Remote services are awesome!' }, 1000)
 .then(res => {
   if (res.status === 200) {
     // res.data contains the response given by the function
@@ -131,21 +147,14 @@ api.call('my-engine', 'my-func', { msg: 'Function as a Service is awesome!' }, 1
 Returns a FileStore client instance
 
 **Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: [<code>FileStore</code>](#external_FileStore) - SQL client instance  
-<a name="external_Mongo"></a>
+**Returns**: [<code>FileStore</code>](#external_FileStore) - FileStore client instance  
+<a name="external_DB"></a>
 
-## Mongo
-The MongoDB Client Interface.
-
-**Kind**: global external  
-**See**: [https://github.com/spaceuptech/space-api-js/wiki/Mongo](https://github.com/spaceuptech/space-api-js/wiki/Mongo)  
-<a name="external_SQL"></a>
-
-## SQL
-The SQL Client Interface.
+## DB
+The DB Client Interface.
 
 **Kind**: global external  
-**See**: [https://github.com/spaceuptech/space-api-js/wiki/SQL](https://github.com/spaceuptech/space-api-js/wiki/SQL)  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/DB](https://github.com/spaceuptech/space-api-js/wiki/DB)  
 <a name="external_FileStore"></a>
 
 ## FileStore
