@@ -12,6 +12,9 @@
 <dt><a href="#external_DB">DB</a></dt>
 <dd><p>The DB Client Interface.</p>
 </dd>
+<dt><a href="#external_Realtime">Realtime</a></dt>
+<dd><p>The Realtime Client Interface.</p>
+</dd>
 <dt><a href="#external_FileStore">FileStore</a></dt>
 <dd><p>The FileStore Client Interface.</p>
 </dd>
@@ -155,6 +158,13 @@ The DB Client Interface.
 
 **Kind**: global external  
 **See**: [https://github.com/spaceuptech/space-api-js/wiki/DB](https://github.com/spaceuptech/space-api-js/wiki/DB)  
+<a name="external_Realtime"></a>
+
+## Realtime
+The Realtime Client Interface.
+
+**Kind**: global external  
+**See**: [https://github.com/spaceuptech/space-api-js/wiki/Realtime](https://github.com/spaceuptech/space-api-js/wiki/Realtime)  
 <a name="external_FileStore"></a>
 
 ## FileStore
