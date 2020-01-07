@@ -33,7 +33,7 @@ Class representing the client api.
     * [.setProjectId(projectId)](#Api+setProjectId)
     * ~~[.Mongo()](#Api+Mongo) ⇒ [<code>DB</code>](#external_DB)~~
     * ~~[.Postgres()](#Api+Postgres) ⇒ [<code>DB</code>](#external_DB)~~
-    * ~~[.MySQL()](#Api+MySQL) ⇒ <code>external:Db</code>~~
+    * ~~[.MySQL()](#Api+MySQL) ⇒ [<code>DB</code>](#external_DB)~~
     * [.DB(db)](#Api+DB) ⇒ [<code>DB</code>](#external_DB)
     * [.call(service, endpoint, params, [timeout])](#Api+call) ⇒ <code>Promise</code>
     * [.FileStore()](#Api+FileStore) ⇒ [<code>FileStore</code>](#external_FileStore)
@@ -97,13 +97,13 @@ Returns a Postgres DB client instance
 **Returns**: [<code>DB</code>](#external_DB) - DB client instance  
 <a name="Api+MySQL"></a>
 
-### ~~api.MySQL() ⇒ <code>external:Db</code>~~
+### ~~api.MySQL() ⇒ [<code>DB</code>](#external_DB)~~
 ***Deprecated***
 
 Returns a MySQL Db client instance
 
 **Kind**: instance method of [<code>Api</code>](#Api)  
-**Returns**: <code>external:Db</code> - Db client instance  
+**Returns**: [<code>DB</code>](#external_DB) - Db client instance  
 <a name="Api+DB"></a>
 
 ### api.DB(db) ⇒ [<code>DB</code>](#external_DB)
